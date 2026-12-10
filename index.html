@@ -77,29 +77,34 @@
   h2 { font-size: 1.4rem; margin: 4px 0 8px; outline: none; color: #f8fafc; }
   .texto { color: #cbd5e1; line-height: 1.55; margin-bottom: 14px; outline: none; }
   h2:focus, .texto:focus { background: rgba(56,189,248,.12); border-radius: 8px; }
-  .fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
-  .fotos img {
-    width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px;
-    cursor: zoom-in; transition: transform .2s;
+  /* ----- Pase de fotos (una por una, en grande) ----- */
+  .pase { margin-bottom: 4px; }
+  .escenario {
+    position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden;
+    background: #0f172a; border: 1px solid #334155; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
   }
-  .fotos img:hover { transform: scale(1.05); }
-  .fotos video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: #000; }
-  .vacio {
-    border: 2px dashed #38bdf8; border-radius: 12px; padding: 22px; text-align: center;
-    font-size: .9rem; color: #7dd3fc; cursor: pointer; margin-bottom: 10px;
-    background: rgba(14,165,233,.06);
+  .escenario:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; }
+  .escenario img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; pointer-events: none; }
+  .aparece { animation: aparece .45s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes aparece {
+    from { transform: scale(.6); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
   }
-  .subir {
-    display: inline-block; margin-top: 10px; padding: 8px 14px; border-radius: 999px;
-    background: #0f172a; border: 1px solid #334155; color: #7dd3fc;
-    font-weight: 600; font-size: .85rem; cursor: pointer;
+  .cartel {
+    width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 20px; color: #fff; font-size: 2rem; font-weight: 800; letter-spacing: .5px;
+    background: linear-gradient(135deg, #0ea5e9, #14b8a6 55%, #f59e0b);
+    text-shadow: 0 3px 12px rgba(0,0,0,.3);
   }
-  input[type=file] { display: none; }
+  .cartel.falta { font-size: 1rem; font-weight: 600; background: #1e293b; color: #7dd3fc; }
+  .contador { text-align: center; font-size: .8rem; color: #7dd3fc; margin-top: 8px; }
   /* Capítulo de los que ya no están */
   .memorial .capitulo { background: rgba(41,37,36,.94); border-color: #57534e; }
-  .memorial .fotos img { filter: sepia(.35) saturate(.8); }
+  .memorial .escenario img { filter: sepia(.35) saturate(.8); }
   .memorial .etiqueta { color: #d6b98c; }
-  .memorial .vacio { border-color: #a8896a; color: #d6b98c; background: rgba(214,185,140,.06); }
+  .memorial .contador { color: #d6b98c; }
   /* Botón para pasar al siguiente capítulo */
   .avanzar { text-align: center; margin-top: 16px; }
   /* ----- Final ----- */
@@ -118,6 +123,9 @@
   }
   button:hover { transform: translateY(-2px); }
   button.secundario { background: #1e293b; color: #7dd3fc; border: 1px solid #334155; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+  /* Botón de música flotante */
+  .musica { position: fixed; top: 14px; right: 14px; z-index: 65; padding: 9px 14px; font-size: .85rem; }
+  .musica.oculto { display: none; }
   /* ----- Editor ----- */
   .editor {
     max-width: 520px; margin: 0 auto 50px; padding: 22px; background: rgba(30,41,59,.92);
@@ -131,13 +139,6 @@
   }
   .editor input:focus, .editor textarea:focus { border-color: #38bdf8; }
   .editor textarea { min-height: 80px; resize: vertical; }
-  /* ----- Visor de fotos ----- */
-  #visor {
-    position: fixed; inset: 0; background: rgba(5,10,20,.92); z-index: 70;
-    display: none; align-items: center; justify-content: center; cursor: zoom-out; padding: 20px;
-  }
-  #visor.abierto { display: flex; }
-  #visor img { max-width: 92vw; max-height: 90vh; border-radius: 12px; }
   /* ----- Móvil ----- */
   @media (max-width: 700px) {
     header { padding: 36px 16px 18px; }
@@ -150,7 +151,7 @@
     }
     .parada::after, .parada.izq::after, .parada.der::after { left: 9px; right: auto; }
     .capitulo { padding: 16px; }
-    .fotos { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+    .cartel { font-size: 1.6rem; }
     .final { padding: 24px 16px; }
     .final .mensaje { font-size: 1.05rem; }
     .botones button { flex: 1 1 auto; padding: 11px 18px; }
@@ -162,6 +163,8 @@
 <body>
 <canvas id="confeti"></canvas>
 <div id="progreso"></div>
+<button id="btnMusica" class="secundario musica oculto">🎵 Poner música</button>
+<audio id="musica" loop preload="metadata" src="musica/musica.mp3"></audio>
 <header>
   <div class="pastel">🎂</div>
   <h1>¡Feliz cumple <span id="vistaNombre">Leo</span>!</h1>
@@ -183,42 +186,34 @@
       <span class="etiqueta">Capítulo 1 · Ellos dos</span>
       <h2 contenteditable="true">Ustedes dos, un mismo equipo</h2>
       <p class="texto" contenteditable="true">Ustedes llevan más tiempo juntos del que muchos empleados de Avicoy pueden contar sin trabarse, son un equipo de los que ya no se discuten. Todos menos Leo sabemos que Natalita es la que manda, por suerte así funciona perfecto. ¡Espero que estén muchos años más!</p>
-      <div class="fotos"></div>
-      <div class="vacio" tabindex="0">📷 Tocá aquí para subir fotos de ellos dos</div>
-      <label class="subir">+ Agregar fotos<input type="file" accept="image/*" multiple></label>
+      <div class="pase"></div>
       <div class="avanzar"><button data-siguiente>Siguiente capítulo ↓</button></div>
     </div>
   </section>
   <section class="parada der memorial">
     <div class="capitulo">
       <span class="etiqueta">Capítulo 2 · Los que siguen en el corazón</span>
-      <h2 contenteditable="true">Un saludón desde el cielo</h2>
+      <h2 contenteditable="true">Un saludo desde el cielo</h2>
       <p class="texto" contenteditable="true">Mishka, Laika y Luna no están acá para más fotos, pero siguen en cada rincón de la casa y de nuestros corazones, y desde ahí te mandan un muy feliz cumpleaños.</p>
-      <div class="fotos"></div>
-      <div class="vacio" tabindex="0">🕯️ Tocá aquí para subir fotos de los que ya no están</div>
-      <label class="subir">+ Agregar fotos<input type="file" accept="image/*" multiple></label>
+      <div class="pase"></div>
       <div class="avanzar"><button data-siguiente>Siguiente capítulo ↓</button></div>
     </div>
   </section>
   <section class="parada izq">
     <div class="capitulo">
-      <span class="etiqueta">Capítulo 3 · Él y mi gato</span>
+      <span class="etiqueta">Capítulo 3 · Galicia</span>
       <h2 contenteditable="true">Gato prostituto</h2>
       <p class="texto" contenteditable="true">El señorito no podía faltar, él también te quiere saludar y te desea un muy feliz cumpleaños. Además, un perrito más te manda un besito para que lo recuerdes.</p>
-      <div class="fotos"></div>
-      <div class="vacio" tabindex="0">📷 Tocá aquí para subir fotos de él con mi gato</div>
-      <label class="subir">+ Agregar fotos<input type="file" accept="image/*" multiple></label>
+      <div class="pase"></div>
       <div class="avanzar"><button data-siguiente>Siguiente capítulo ↓</button></div>
     </div>
   </section>
   <section class="parada der">
     <div class="capitulo">
-      <span class="etiqueta">Capítulo 4 · Los peludos</span>
+      <span class="etiqueta">Capítulo 4 · Amigos</span>
       <h2 contenteditable="true">Gracias por esta amistad</h2>
       <p class="texto" contenteditable="true">Somos una amistad dispareja, nosotros somos ratitas de juego y ustedes gauchos de campo, pero aún así nos llevamos espectacular. ¡Gracias por tan hermosa amistad!</p>
-      <div class="fotos"></div>
-      <div class="vacio" tabindex="0">📷 Tocá aquí para subir fotos con sus mascotas</div>
-      <label class="subir">+ Agregar fotos<input type="file" accept="image/*" multiple></label>
+      <div class="pase"></div>
       <div class="avanzar"><button data-siguiente>Siguiente capítulo ↓</button></div>
     </div>
   </section>
@@ -227,17 +222,15 @@
       <span class="etiqueta">Capítulo 5 · Freyja, la felicidad de hoy</span>
       <h2 contenteditable="true">La reina de la casa</h2>
       <p class="texto" contenteditable="true">Natalita fue desplazada totalmente desde que ella llegó, pero no creo que le moleste. Ahora todo le pertenece a esta preciosura. Pichuli vino a sanar y a sacar muchas sonrisas. El principio de un nuevo comienzo, y de muchas cosas más lindas que están por venir.</p>
-      <div class="fotos"></div>
-      <div class="vacio" tabindex="0">📷 Tocá aquí para subir fotos de Freyja</div>
-      <label class="subir">+ Agregar fotos<input type="file" accept="image/*" multiple></label>
+      <div class="pase"></div>
       <div class="avanzar"><button data-siguiente>Ver el final 🎉</button></div>
     </div>
   </section>
 </main>
 <section class="final oculto" id="final">
   <div class="pastel">🎉</div>
-  <p class="mensaje" id="vistaMensaje">Que este cumple sea el primero de muchísimos buenos, con risas, buena comida y todo lo que los pone felices.
-Y lo mejor todavía está por venir: viajes, historias nuevas, más fotos como estas y mucho tiempo juntos.
+  <p class="mensaje" id="vistaMensaje">Que pases un cumple lleno de risas, buena comida, buena bebida y todo lo que los pone felices.
+Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como estas y mucho tiempo juntos.
 ¡Feliz cumple, Leandro! Los queremos un montón, a los dos.</p>
   <div class="botones">
     <button class="secundario" id="btnConfeti">🎉 Más confeti</button>
@@ -249,13 +242,12 @@ Y lo mejor todavía está por venir: viajes, historias nuevas, más fotos como e
   <label for="inNombre">Nombre de tu amigo</label>
   <input id="inNombre" type="text" value="Leo" maxlength="40">
   <label for="inMensaje">Mensaje final</label>
-  <textarea id="inMensaje">Que este cumple sea el primero de muchísimos buenos, con risas, buena comida y todo lo que los pone felices.
-Y lo mejor todavía está por venir: viajes, historias nuevas, más fotos como estas y mucho tiempo juntos.
+  <textarea id="inMensaje">Que pases un cumple lleno de risas, buena comida, buena bebida y todo lo que los pone felices.
+Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como estas y mucho tiempo juntos.
 ¡Feliz cumple, Leandro! Los queremos un montón, a los dos.</textarea>
   <label for="inFirma">Firma</label>
   <input id="inFirma" type="text" value="Con cariño, Paulina y Mariano" maxlength="60">
 </section>
-<div id="visor"><img id="visorImg" alt=""></div>
 <script>
   // ----- Progreso del camino -----
   const progreso = document.getElementById('progreso');
@@ -264,76 +256,36 @@ Y lo mejor todavía está por venir: viajes, historias nuevas, más fotos como e
     progreso.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
   });
   const paradas = document.querySelectorAll('.parada');
-  // ----- Fotos que vienen de la carpeta fotos/ del repositorio -----
+  // ----- Fotos de la carpeta fotos/ del repositorio (nombres exactos, con extensión) -----
+  // Los objetos {cartel: '...'} muestran un cartel de texto en lugar de una foto.
   const FOTOS = {
-    0: ['nati y leo en la playa', 'nati y leo en restorant', 'nati y leo playa', 'los 4 en la playa', 'los 4 en el samba', 'los 4 en mi cumple', 'menudo'],
-    1: ['foto balcon', 'L', 'M y L', 'm al sol', 'mish pecera', 'mishka ventana'],
-    2: ['Gali y leo', 'leo y gali calle'],
-    3: ['f en el sillon', 'f en el piso', 'f y leo cara tonto', 'f al sol con leo', 'f bebe piso'],
-    4: ['f bebe en brazos', 'f bebita', 'f arnes bebe', 'f con vacas', 'f en pileta', 'f y la vaca', 'f ff you', 'leo lastimado', 'los 3 en camioneta', 'nati y leo f bebe']
+    0: ['nati y leo en la playa.jpg', 'nati y leo en restorant.jpg', 'nati y leo playa.jpg'],
+    1: ['mish pecera.jpg', 'L.jpg', 'm al sol.jpg', 'M y L.jpg', 'mishka ventana.jpg', 'foto balcon.jpg'],
+    2: ['leo y gali calle.jpg', 'menudo.jpg', 'Gali y leo.jpg'],
+    3: ['los 4 en mi cumple.jpg', 'los 4 en el samba.jpg', 'los 4 en la playa.jpg'],
+    4: [
+      'f bebe en brazos.jpg',
+      'f bebita.jpg',
+      { cartel: 'Cómo empezó' },
+      'f en el piso.jpg',
+      { cartel: 'Cómo terminó' },
+      'leo lastimado.jpg',
+      'f en el sillon.jpg',
+      'nati y leo f bebe.jpg',
+      'f y leo cara tonto.jpg',
+      'f arnes bebe.jpg',
+      'f con vacas.jpg',
+      'f al sol con leo.jpg',
+      'f y la vaca.jpg',
+      'f f you.jpg',
+      'f en pileta.jpg'
+    ]
   };
-  const EXTENSIONES = ['.jpg', '.JPG', '.jpeg', '.png', '.PNG'];
-  function fotoDelRepo(nombre, alCargar) {
-    const img = document.createElement('img');
-    img.alt = nombre;
-    let i = 0;
-    const probar = () => { img.src = 'fotos/' + encodeURIComponent(nombre) + EXTENSIONES[i]; };
-    img.onload = alCargar;
-    img.onerror = () => {
-      i++;
-      if (i < EXTENSIONES.length) probar(); else img.remove();
-    };
-    probar();
-    return img;
-  }
-  // ----- Subir fotos en cada capítulo -----
-  paradas.forEach(p => {
-    const input = p.querySelector('input[type=file]');
-    const grid = p.querySelector('.fotos');
-    const vacio = p.querySelector('.vacio');
-    input.accept = 'image/*,video/*';
-    vacio.addEventListener('click', () => input.click());
-    vacio.addEventListener('keydown', e => { if (e.key === 'Enter') input.click(); });
-    input.addEventListener('change', () => {
-      [...input.files].forEach(f => {
-        const url = URL.createObjectURL(f);
-        let el;
-        if (f.type.startsWith('video/')) {
-          el = document.createElement('video');
-          el.src = url; el.controls = true; el.playsInline = true; el.preload = 'metadata';
-        } else {
-          el = document.createElement('img');
-          el.src = url; el.alt = f.name;
-        }
-        grid.appendChild(el);
-      });
-      if (grid.children.length) vacio.style.display = 'none';
-      input.value = '';
-    });
-  });
-  // ----- Cargar las fotos del repositorio en cada capítulo -----
-  paradas.forEach((p, i) => {
-    const grid = p.querySelector('.fotos');
-    const vacio = p.querySelector('.vacio');
-    (FOTOS[i] || []).forEach(nombre => {
-      grid.appendChild(fotoDelRepo(nombre, () => { vacio.style.display = 'none'; }));
-    });
-  });
-  // ----- Visor para ver fotos grandes -----
-  const visor = document.getElementById('visor');
-  const visorImg = document.getElementById('visorImg');
-  document.addEventListener('click', e => {
-    if (e.target.closest('.fotos img')) {
-      visorImg.src = e.target.src;
-      visor.classList.add('abierto');
-    }
-  });
-  visor.addEventListener('click', () => visor.classList.remove('abierto'));
-  // ----- Confeti -----
+  // ----- Explosión de cumpleaños (se dibuja en el canvas de confeti) -----
   const canvas = document.getElementById('confeti');
   const ctx = canvas.getContext('2d');
   let piezas = [];
-  const colores = ['#0ea5e9', '#14b8a6', '#f59e0b', '#e2e8f0', '#64748b', '#f97316'];
+  const colores = ['#0ea5e9', '#14b8a6', '#f59e0b', '#e2e8f0', '#64748b', '#f97316', '#facc15', '#f472b6'];
   function ajustarCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
   function crearPieza() {
     return {
@@ -351,15 +303,34 @@ Y lo mejor todavía está por venir: viajes, historias nuevas, más fotos como e
       piezas.push(p);
     }
   }
+  function explotar(x, y, n = 80) {
+    for (let i = 0; i < n; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const vel = 3 + Math.random() * 8;
+      piezas.push({
+        x, y, r: 5 + Math.random() * 7,
+        vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel,
+        rot: Math.random() * Math.PI, vr: -0.3 + Math.random() * 0.6,
+        color: colores[Math.floor(Math.random() * colores.length)],
+        redonda: Math.random() < 0.4,
+        g: 0.14
+      });
+    }
+  }
   function animar() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     piezas.forEach(p => {
       p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      if (p.g) { p.vy += p.g; p.vx *= 0.985; }
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
       ctx.fillStyle = p.color;
-      ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2);
+      if (p.redonda) {
+        ctx.beginPath(); ctx.arc(0, 0, p.r / 2, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2);
+      }
       ctx.restore();
     });
     piezas = piezas.filter(p => p.y < canvas.height + 20);
@@ -369,7 +340,72 @@ Y lo mejor todavía está por venir: viajes, historias nuevas, más fotos como e
   ajustarCanvas();
   animar();
   document.getElementById('btnConfeti').addEventListener('click', () => lanzarConfeti(120));
-  // ----- Velas: al soplarlas se abre el recorrido -----
+  // ----- Pase de fotos: una por una, en grande, con explosión al tocar -----
+  function crearPase(parada, items) {
+    const pase = parada.querySelector('.pase');
+    pase.innerHTML = '<div class="escenario" tabindex="0" role="button" aria-label="Ver la siguiente"></div><div class="contador"></div>';
+    const escenario = pase.querySelector('.escenario');
+    const contador = pase.querySelector('.contador');
+    let idx = 0;
+    function mostrar() {
+      const item = items[idx];
+      escenario.innerHTML = '';
+      let el;
+      if (typeof item === 'string') {
+        el = document.createElement('img');
+        el.alt = item;
+        el.src = 'fotos/' + encodeURIComponent(item);
+        el.onerror = () => {
+          const aviso = document.createElement('div');
+          aviso.className = 'cartel falta';
+          aviso.textContent = '📷 Falta subir: ' + item;
+          el.replaceWith(aviso);
+        };
+      } else {
+        el = document.createElement('div');
+        el.className = 'cartel';
+        el.textContent = item.cartel;
+      }
+      el.classList.add('aparece');
+      escenario.appendChild(el);
+      contador.textContent = (idx + 1) + ' / ' + items.length + ' · tocá para seguir';
+    }
+    function avanzar(ev) {
+      const r = escenario.getBoundingClientRect();
+      const x = ev && ev.clientX ? ev.clientX : r.left + r.width / 2;
+      const y = ev && ev.clientY ? ev.clientY : r.top + r.height / 2;
+      explotar(x, y);
+      idx = (idx + 1) % items.length;
+      mostrar();
+    }
+    escenario.addEventListener('click', avanzar);
+    escenario.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); avanzar(); }
+    });
+    mostrar();
+  }
+  paradas.forEach((p, i) => crearPase(p, FOTOS[i] || []));
+  // ----- Música de fondo -----
+  const musica = document.getElementById('musica');
+  const btnMusica = document.getElementById('btnMusica');
+  let sonando = false;
+  function ponerMusica(encender) {
+    if (encender) {
+      musica.play().then(() => {
+        sonando = true;
+        btnMusica.textContent = '🔇 Pausar música';
+      }).catch(() => {});
+    } else {
+      musica.pause();
+      sonando = false;
+      btnMusica.textContent = '🎵 Poner música';
+    }
+  }
+  // Si no existe el archivo de música, el botón no se muestra
+  musica.addEventListener('error', () => btnMusica.classList.add('oculto'));
+  musica.addEventListener('loadedmetadata', () => btnMusica.classList.remove('oculto'));
+  btnMusica.addEventListener('click', () => ponerMusica(!sonando));
+  // ----- Velas: al soplarlas se abre el recorrido y empieza la música -----
   const velas = document.querySelectorAll('.vela');
   const btnVelas = document.getElementById('btnVelas');
   const camino = document.getElementById('camino');
@@ -382,6 +418,7 @@ Y lo mejor todavía está por venir: viajes, historias nuevas, más fotos como e
     btnVelas.textContent = '🎉 ¡Deseo pedido!';
     aviso.textContent = '🐾 Bajá y descubrí cada parada';
     lanzarConfeti(200);
+    ponerMusica(true);
     camino.classList.add('abierto');
     setTimeout(() => {
       paradas[0].classList.add('visible');
@@ -423,6 +460,4 @@ Y lo mejor todavía está por venir: viajes, historias nuevas, más fotos como e
   });
 </script>
 </body>
-</html>
-
 </html>
