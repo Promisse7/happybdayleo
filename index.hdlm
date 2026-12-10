@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¡Feliz cumpleaños!</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(160deg, #0b1220 0%, #16243a 50%, #0e3b4f 100%);
+    color: #e2e8f0; min-height: 100vh; overflow-x: hidden;
+  }
+  canvas#confeti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  #progreso {
+    position: fixed; top: 0; left: 0; height: 6px; width: 0;
+    background: linear-gradient(90deg, #0ea5e9, #14b8a6, #f59e0b); z-index: 60;
+  }
+  header { text-align: center; padding: 56px 20px 24px; }
+  .pastel { font-size: 64px; display: inline-block; animation: rebote 2s ease-in-out infinite; }
+  @keyframes rebote {
+    0%,100% { transform: translateY(0) rotate(-4deg); }
+    50%     { transform: translateY(-10px) rotate(4deg); }
+  }
+  h1 {
+    font-size: 2.4rem; line-height: 1.15; margin: 10px 0;
+    background: linear-gradient(90deg, #38bdf8, #14b8a6, #f59e0b);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .intro { max-width: 560px; margin: 0 auto; font-size: 1.1rem; line-height: 1.6; color: #cbd5e1; }
+  .velas-inicio { margin: 30px 0 22px; }
+  .aviso-camino { margin-top: 18px; font-size: .95rem; color: #7dd3fc; }
+  /* ----- Velas ----- */
+  .velas { display: flex; justify-content: center; gap: 14px; }
+  .vela { width: 22px; height: 70px; background: #e2e8f0; border-radius: 4px; position: relative; }
+  .vela::before {
+    content: ""; position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+    width: 14px; height: 18px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: radial-gradient(circle at 50% 70%, #fff 0%, #facc15 40%, #f97316 100%);
+    transition: opacity .4s, transform .4s;
+  }
+  .vela.apagada::before { opacity: 0; transform: translateX(-50%) scale(.2); }
+  .vela:nth-child(odd) { background: #94a3b8; }
+  .vela:nth-child(3n) { background: #38bdf8; }
+  /* ----- Camino ----- */
+  .camino {
+    display: none; position: relative; max-width: 980px; margin: 10px auto 30px; padding: 20px;
+  }
+  .camino.abierto { display: block; }
+  .camino::before {
+    content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 6px;
+    transform: translateX(-50%); border-radius: 3px;
+    background: repeating-linear-gradient(to bottom, #38bdf8 0 14px, transparent 14px 26px);
+  }
+  .parada {
+    position: relative; width: 50%; padding: 0 36px 56px;
+    opacity: 0; transform: translateY(40px); transition: opacity .8s ease, transform .8s ease;
+  }
+  .parada.visible { opacity: 1; transform: none; }
+  .parada.izq { margin-left: 0; text-align: right; }
+  .parada.der { margin-left: 50%; text-align: left; }
+  .parada::after {
+    content: ""; position: absolute; top: 26px; width: 18px; height: 18px; border-radius: 50%;
+    background: linear-gradient(135deg, #0ea5e9, #14b8a6); border: 4px solid #0b1220;
+    box-shadow: 0 2px 8px rgba(14,165,233,.45);
+  }
+  .parada.izq::after { right: -9px; }
+  .parada.der::after { left: -9px; }
+  .capitulo {
+    background: rgba(30,41,59,.92); border: 1px solid #334155; border-radius: 16px; padding: 20px;
+    box-shadow: 0 12px 36px rgba(0,0,0,.35); text-align: left;
+  }
+  .etiqueta {
+    font-size: .75rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: #5eead4;
+  }
+  h2 { font-size: 1.4rem; margin: 4px 0 8px; outline: none; color: #f8fafc; }
+  .texto { color: #cbd5e1; line-height: 1.55; margin-bottom: 14px; outline: none; }
+  h2:focus, .texto:focus { background: rgba(56,189,248,.12); border-radius: 8px; }
+  .fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+  .fotos img {
+    width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px;
+    cursor: zoom-in; transition: transform .2s;
+  }
+  .fotos img:hover { transform: scale(1.05); }
+  .fotos video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: #000; }
+  .vacio {
+    border: 2px dashed #38bdf8; border-radius: 12px; padding: 22px; text-align: center;
+    font-size: .9rem; color: #7dd3fc; cursor: pointer; margin-bottom: 10px;
+    background: rgba(14,165,233,.06);
+  }
+  .subir {
+    display: inline-block; margin-top: 10px; padding: 8px 14px; border-radius: 999px;
+    background: #0f172a; border: 1px solid #334155; color: #7dd3fc;
+    font-weight: 600; font-size: .85rem; cursor: pointer;
+  }
+  input[type=file] { display: none; }
+  /* Capítulo de los que ya no están */
+  .memorial .capitulo { background: rgba(41,37,36,.94); border-color: #57534e; }
+  .memorial .fotos img { filter: sepia(.35) saturate(.8); }
+  .memorial .etiqueta { color: #d6b98c; }
+  .memorial .vacio { border-color: #a8896a; color: #d6b98c; background: rgba(214,185,140,.06); }
+  /* Botón para pasar al siguiente capítulo */
+  .avanzar { text-align: center; margin-top: 16px; }
+  /* ----- Final ----- */
+  .final { text-align: center; max-width: 620px; margin: 30px auto 0; padding: 30px 20px; }
+  .final.oculto { display: none; }
+  .final .mensaje {
+    font-size: 1.15rem; line-height: 1.6; margin: 16px 0 22px; color: #e2e8f0; white-space: pre-line;
+  }
+  .firma { margin-top: 18px; font-size: .95rem; color: #94a3b8; }
+  button, input, textarea { font: inherit; }
+  .botones { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  button {
+    border: none; border-radius: 999px; padding: 12px 22px; cursor: pointer;
+    background: linear-gradient(90deg, #0ea5e9, #14b8a6); color: #fff; font-weight: 600;
+    box-shadow: 0 6px 16px rgba(14,165,233,.35); transition: transform .15s;
+  }
+  button:hover { transform: translateY(-2px); }
+  button.secundario { background: #1e293b; color: #7dd3fc; border: 1px solid #334155; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+  /* ----- Editor ----- */
+  .editor {
+    max-width: 520px; margin: 0 auto 50px; padding: 22px; background: rgba(30,41,59,.92);
+    border: 1px solid #334155; border-radius: 16px; box-shadow: 0 12px 36px rgba(0,0,0,.35); font-size: .9rem;
+  }
+  .editor h3 { font-size: 1rem; margin-bottom: 4px; color: #7dd3fc; }
+  .editor label { display: block; margin: 10px 0 4px; font-weight: 600; color: #cbd5e1; }
+  .editor input, .editor textarea {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; outline: none;
+    background: #0f172a; color: #f1f5f9;
+  }
+  .editor input:focus, .editor textarea:focus { border-color: #38bdf8; }
+  .editor textarea { min-height: 80px; resize: vertical; }
+  /* ----- Visor de fotos ----- */
+  #visor {
+    position: fixed; inset: 0; background: rgba(5,10,20,.92); z-index: 70;
+    display: none; align-items: center; justify-content: center; cursor: zoom-out; padding: 20px;
+  }
+  #visor.abierto { display: flex; }
+  #visor img { max-width: 92vw; max-height: 90vh; border-radius: 12px; }
+  /* ----- Móvil ----- */
+  @media (max-width: 700px) {
+    header { padding: 36px 16px 18px; }
+    h1 { font-size: 1.9rem; }
+    .intro { font-size: 1rem; }
+    .camino { padding: 20px 14px; margin: 0 auto 20px; }
+    .camino::before { left: 29px; transform: none; }
+    .parada, .parada.izq, .parada.der {
+      width: 100%; margin-left: 0; padding: 0 0 36px 52px; text-align: left;
+    }
+    .parada::after, .parada.izq::after, .parada.der::after { left: 9px; right: auto; }
+    .capitulo { padding: 16px; }
+    .fotos { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+    .final { padding: 24px 16px; }
+    .final .mensaje { font-size: 1.05rem; }
+    .botones button { flex: 1 1 auto; padding: 11px 18px; }
+    .editor { margin: 0 14px 40px; padding: 18px; }
+    .editor input, .editor textarea { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confeti"></canvas>
+<div id="progreso"></div>
+<header>
+  <div class="pastel">🎂</div>
+  <h1>¡Feliz cumpleaños, <span id="vistaNombre">Leandro</span>!</h1>
+  <p class="intro">Te preparé un recorrido con tu gente, tus peludos y unas cuantas historias. Sopla las velas y vamos bajando juntos.</p>
+  <div class="velas-inicio">
+    <div class="velas" id="velas">
+      <div class="vela"></div><div class="vela"></div><div class="vela"></div>
+      <div class="vela"></div><div class="vela"></div>
+    </div>
+  </div>
+  <div class="botones">
+    <button id="btnVelas">🕯️ Soplar las velas</button>
+  </div>
+  <p class="aviso-camino" id="aviso">🐾 Sopla las velas para empezar el recorrido</p>
+</header>
+<main class="camino" id="camino">
+  <section class="parada izq">
+    <div class="capitulo">
+      <span class="etiqueta">Capítulo 1 · Ellos dos</span>
+      <h2 contenteditable="true">Leandro y Natalia, un mismo equipo</h2>
+      <p class="texto" contenteditable="true">Llevan juntos muchísimos años, bastante más de los que yo los conozco, y cada día parecen más un equipo. Ella es la que manda. Él todavía no se ha dado cuenta del todo.</p>
+      <div class="fotos"></div>
+      <div class="vacio" tabindex="0">📷 Toca aquí para subir fotos de ellos dos</div>
+      <label class="subir">+ Agregar fotos<input type="file" accept="image/*" multiple></label>
+      <div class="avanzar"><button data-siguiente>Siguiente capítulo ↓</button></div>
+    </div>
+  </section>
+  <section class="parada der memorial">
+    <div class="capitulo">
+      <span class="etiqueta">Capítulo 2 · Los que siguen en el corazón</span>
+      <h2 contenteditable="true">Los que nos dejaron</h2>
+      <p class="texto" contenteditable="true">Mishka, Laika y Luna no están aquí para la foto, pero siguen en cada rincón de la casa y de nuestros recuerdos. Gracias por cuidarlos con tanto amor.</p>
+      <div class="fotos"></div>
+      <div class="vacio" tabindex="0">🕯️ Toca aquí para subir fotos de los que ya no están</div>
+      <label class="subir">+ Agregar fotos<input type="file" accept="image/*" multiple></label>
+      <div class="avanzar"><button data-siguiente>Siguiente capítulo ↓</button></div>
+    </div>
+  </section>
+  <section class="parada izq">
+    <div class="capitulo">
+      <span class="etiqueta">Capítulo 3 · Él y mi gato</span>
+      <h2 contenteditable="true">Amistad oficial</h2>
+      <p class="texto" contenteditable="true">Mi gato Galicia lo tolera con elegancia. Él lo adora sin condiciones. Es el acuerdo más justo que he visto en mi vida.</p>
+      <div class="fotos"></div>
+      <div class="vacio" tabindex="0">📷 Toca aquí para subir fotos de él con mi gato</div>
+      <label class="subir">+ Agregar fotos<input type="file" accept="image/*" multiple></label>
+      <div class="avanzar"><button data-siguiente>Siguiente capítulo ↓</button></div>
+    </div>
+  </section>
+  <section class="parada der">
+    <div class="capitulo">
+      <span class="etiqueta">Capítulo 4 · Los peludos</span>
+      <h2 contenteditable="true">Los jefes de la casa</h2>
+      <p class="texto" contenteditable="true">Leandro y Natalia firman los papeles, pero los peludos son los que dan las órdenes. Y así funciona perfecto.</p>
+      <div class="fotos"></div>
+      <div class="vacio" tabindex="0">📷 Toca aquí para subir fotos con sus mascotas</div>
+      <label class="subir">+ Agregar fotos<input type="file" accept="image/*" multiple></label>
+      <div class="avanzar"><button data-siguiente>Siguiente capítulo ↓</button></div>
+    </div>
+  </section>
+  <section class="parada izq">
+    <div class="capitulo">
+      <span class="etiqueta">Capítulo 5 · Freyja, la felicidad de hoy</span>
+      <h2 contenteditable="true">La que manda hoy</h2>
+      <p class="texto" contenteditable="true">Freyja es la felicidad de hoy: ocupa el sofá con orgullo, se cree dueña de la casa y ya le dejó algunos rasguños a Leandro. Pero nadie la cambiaría por nada.</p>
+      <div class="fotos"></div>
+      <div class="vacio" tabindex="0">📷 Toca aquí para subir fotos de Freyja</div>
+      <label class="subir">+ Agregar fotos<input type="file" accept="image/*" multiple></label>
+      <div class="avanzar"><button data-siguiente>Ver el final 🎉</button></div>
+    </div>
+  </section>
+</main>
+<section class="final oculto" id="final">
+  <div class="pastel">🎉</div>
+  <p class="mensaje" id="vistaMensaje">Que este cumple sea el primero de muchísimos buenos, con risas, buena comida y todo lo que te pone contento.
+Y lo mejor todavía está por venir: más viajes, más historias, más fotos como estas y más momentos con los que quieres.
+¡Te quiero un montón, Leandro!</p>
+  <div class="botones">
+    <button class="secundario" id="btnConfeti">🎉 Más confeti</button>
+  </div>
+  <p class="firma" id="vistaFirma">Con cariño, Paulina y Mariano</p>
+</section>
+<section class="editor">
+  <h3>Personaliza la página</h3>
+  <label for="inNombre">Nombre de tu amigo</label>
+  <input id="inNombre" type="text" value="Leandro" maxlength="40">
+  <label for="inMensaje">Mensaje final</label>
+  <textarea id="inMensaje">Que este cumple sea el primero de muchísimos buenos, con risas, buena comida y todo lo que te pone contento.
+Y lo mejor todavía está por venir: más viajes, más historias, más fotos como estas y más momentos con los que quieres.
+¡Te quiero un montón, Leandro!</textarea>
+  <label for="inFirma">Firma</label>
+  <input id="inFirma" type="text" value="Con cariño, Paulina y Mariano" maxlength="60">
+</section>
+<div id="visor"><img id="visorImg" alt=""></div>
+<script>
+  // ----- Progreso del camino -----
+  const progreso = document.getElementById('progreso');
+  window.addEventListener('scroll', () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    progreso.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+  });
+  const paradas = document.querySelectorAll('.parada');
+  // ----- Subir fotos en cada capítulo -----
+  paradas.forEach(p => {
+    const input = p.querySelector('input[type=file]');
+    const grid = p.querySelector('.fotos');
+    const vacio = p.querySelector('.vacio');
+    input.accept = 'image/*,video/*';
+    vacio.addEventListener('click', () => input.click());
+    vacio.addEventListener('keydown', e => { if (e.key === 'Enter') input.click(); });
+    input.addEventListener('change', () => {
+      [...input.files].forEach(f => {
+        const url = URL.createObjectURL(f);
+        let el;
+        if (f.type.startsWith('video/')) {
+          el = document.createElement('video');
+          el.src = url; el.controls = true; el.playsInline = true; el.preload = 'metadata';
+        } else {
+          el = document.createElement('img');
+          el.src = url; el.alt = f.name;
+        }
+        grid.appendChild(el);
+      });
+      if (grid.children.length) vacio.style.display = 'none';
+      input.value = '';
+    });
+  });
+  // ----- Visor para ver fotos grandes -----
+  const visor = document.getElementById('visor');
+  const visorImg = document.getElementById('visorImg');
+  document.addEventListener('click', e => {
+    if (e.target.closest('.fotos img')) {
+      visorImg.src = e.target.src;
+      visor.classList.add('abierto');
+    }
+  });
+  visor.addEventListener('click', () => visor.classList.remove('abierto'));
+  // ----- Confeti -----
+  const canvas = document.getElementById('confeti');
+  const ctx = canvas.getContext('2d');
+  let piezas = [];
+  const colores = ['#0ea5e9', '#14b8a6', '#f59e0b', '#e2e8f0', '#64748b', '#f97316'];
+  function ajustarCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  function crearPieza() {
+    return {
+      x: Math.random() * canvas.width, y: -20,
+      r: 4 + Math.random() * 6,
+      vx: -1 + Math.random() * 2, vy: 1 + Math.random() * 3,
+      rot: Math.random() * Math.PI, vr: -0.1 + Math.random() * 0.2,
+      color: colores[Math.floor(Math.random() * colores.length)]
+    };
+  }
+  function lanzarConfeti(n = 120) {
+    for (let i = 0; i < n; i++) {
+      const p = crearPieza();
+      p.y = Math.random() * -canvas.height * 0.5;
+      piezas.push(p);
+    }
+  }
+  function animar() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    piezas.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2);
+      ctx.restore();
+    });
+    piezas = piezas.filter(p => p.y < canvas.height + 20);
+    requestAnimationFrame(animar);
+  }
+  window.addEventListener('resize', ajustarCanvas);
+  ajustarCanvas();
+  animar();
+  document.getElementById('btnConfeti').addEventListener('click', () => lanzarConfeti(120));
+  // ----- Velas: al soplarlas se abre el recorrido -----
+  const velas = document.querySelectorAll('.vela');
+  const btnVelas = document.getElementById('btnVelas');
+  const camino = document.getElementById('camino');
+  const aviso = document.getElementById('aviso');
+  let velasApagadas = false;
+  btnVelas.addEventListener('click', () => {
+    if (velasApagadas) { lanzarConfeti(120); return; }
+    velasApagadas = true;
+    velas.forEach(v => v.classList.add('apagada'));
+    btnVelas.textContent = '🎉 ¡Deseo pedido!';
+    aviso.textContent = '🐾 Baja y descubre cada parada';
+    lanzarConfeti(200);
+    camino.classList.add('abierto');
+    setTimeout(() => {
+      paradas[0].classList.add('visible');
+      paradas[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  });
+  // ----- Pasar de capítulo en capítulo -----
+  const finalSec = document.getElementById('final');
+  document.querySelectorAll('[data-siguiente]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const actual = btn.closest('.parada');
+      const siguiente = actual.nextElementSibling;
+      if (siguiente && siguiente.classList.contains('parada')) {
+        siguiente.classList.add('visible');
+        setTimeout(() => siguiente.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+      } else {
+        finalSec.classList.remove('oculto');
+        lanzarConfeti(150);
+        setTimeout(() => finalSec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+      }
+      btn.style.display = 'none';
+    });
+  });
+  // ----- Personalización -----
+  const inNombre = document.getElementById('inNombre');
+  const inMensaje = document.getElementById('inMensaje');
+  const inFirma = document.getElementById('inFirma');
+  inNombre.addEventListener('input', () => {
+    document.getElementById('vistaNombre').textContent = inNombre.value.trim() || 'amigo';
+  });
+  inMensaje.addEventListener('input', () => {
+    document.getElementById('vistaMensaje').textContent = inMensaje.value;
+  });
+  inFirma.addEventListener('input', () => {
+    document.getElementById('vistaFirma').textContent = inFirma.value;
+  });
+</script>
+</body>
+</html>
