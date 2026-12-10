@@ -440,10 +440,20 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
   let sonando = false;
   function ponerMusica(encender) {
     if (encender) {
-      musica.play().then(() => {
-        sonando = true;
-        btnMusica.textContent = '🔇 Pausar música';
-      }).catch(() => {});
+      const intento = musica.play();
+      if (intento && intento.then) {
+        intento.then(() => {
+          sonando = true;
+          quitarArranqueAutomatico();
+          btnMusica.classList.remove('oculto');
+          btnMusica.textContent = '🔇 Pausar música';
+        }).catch(() => {
+          sonando = false;
+          if (musica.error) { btnMusica.classList.add('oculto'); return; }
+          btnMusica.classList.remove('oculto');
+          btnMusica.textContent = '🎵 Tocá para poner la música';
+        });
+      }
     } else {
       musica.pause();
       sonando = false;
@@ -454,6 +464,18 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
   musica.addEventListener('error', () => btnMusica.classList.add('oculto'));
   musica.addEventListener('loadedmetadata', () => btnMusica.classList.remove('oculto'));
   btnMusica.addEventListener('click', () => ponerMusica(!sonando));
+  // Arranque automático al abrir la página. Si el navegador bloquea el sonido
+  // hasta que haya un toque, la música empieza con el primer toque o clic en cualquier parte.
+  const gestos = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+  function arrancarAlPrimerGesto(ev) {
+    if (ev && ev.target === btnMusica) return;
+    if (!sonando && !musica.error) ponerMusica(true);
+  }
+  function quitarArranqueAutomatico() {
+    gestos.forEach(g => window.removeEventListener(g, arrancarAlPrimerGesto));
+  }
+  gestos.forEach(g => window.addEventListener(g, arrancarAlPrimerGesto, { passive: true }));
+  ponerMusica(true);
   // ----- Velas: al soplarlas se abre el recorrido y empieza la música -----
   const velas = document.querySelectorAll('.vela');
   const btnVelas = document.getElementById('btnVelas');
