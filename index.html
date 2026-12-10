@@ -99,6 +99,25 @@
     pointer-events: none;
   }
   .aparece { animation: aparece .45s cubic-bezier(.2,1.4,.4,1); }
+  /* Fotos de los que ya no están: se abren en forma de corazón */
+  :root {
+    --corazon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 90C20 68 4 50 4 30 4 14 16 4 30 4c9 0 16 5 20 12 4-7 11-12 20-12 14 0 26 10 26 26 0 20-16 38-46 60z'/></svg>");
+  }
+  .memorial .escenario .principal.abre-corazon { animation: abrirCorazon 1.3s ease-out; }
+  @keyframes abrirCorazon {
+    0% {
+      -webkit-mask-image: var(--corazon); mask-image: var(--corazon);
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      -webkit-mask-position: center; mask-position: center;
+      -webkit-mask-size: 0% 0%; mask-size: 0% 0%;
+    }
+    100% {
+      -webkit-mask-image: var(--corazon); mask-image: var(--corazon);
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      -webkit-mask-position: center; mask-position: center;
+      -webkit-mask-size: 420% 420%; mask-size: 420% 420%;
+    }
+  }
   @keyframes aparece {
     from { transform: scale(.6); opacity: 0; }
     to   { transform: scale(1); opacity: 1; }
@@ -442,7 +461,11 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
         el.className = 'cartel';
         el.textContent = item.cartel;
       }
-      el.classList.add('aparece');
+      if (parada.classList.contains('memorial') && el.tagName === 'IMG') {
+        el.classList.add('abre-corazon');
+      } else {
+        el.classList.add('aparece');
+      }
       escenario.appendChild(el);
       contador.textContent = (idx + 1) + ' / ' + items.length + ' · tocá para seguir';
     }
@@ -458,6 +481,7 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
       }
       idx = (idx + 1) % items.length;
       mostrar();
+      programar();
     }
 
     escenario.addEventListener('click', avanzar);
@@ -465,6 +489,23 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); avanzar(); }
     });
     mostrar();
+
+    // Pase automático: cambia sola cada 4 segundos, solo mientras el capítulo está a la vista
+    let enVista = false;
+    let temporizador = null;
+    function programar() {
+      clearInterval(temporizador);
+      if (items.length < 2) return;
+      temporizador = setInterval(() => {
+        if (!enVista) return;
+        idx = (idx + 1) % items.length;
+        mostrar();
+      }, 4000);
+    }
+    new IntersectionObserver(entradas => {
+      enVista = entradas[0].isIntersecting;
+    }, { threshold: 0.5 }).observe(escenario);
+    programar();
   }
   paradas.forEach((p, i) => crearPase(p, FOTOS[i] || []));
 
