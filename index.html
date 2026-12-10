@@ -16,6 +16,7 @@
     position: fixed; top: 0; left: 0; height: 6px; width: 0;
     background: linear-gradient(90deg, #0ea5e9, #14b8a6, #f59e0b); z-index: 60;
   }
+
   header { text-align: center; padding: 56px 20px 24px; }
   .pastel { font-size: 64px; display: inline-block; animation: rebote 2s ease-in-out infinite; }
   @keyframes rebote {
@@ -30,6 +31,7 @@
   .intro { max-width: 560px; margin: 0 auto; font-size: 1.1rem; line-height: 1.6; color: #cbd5e1; }
   .velas-inicio { margin: 30px 0 22px; }
   .aviso-camino { margin-top: 18px; font-size: .95rem; color: #7dd3fc; }
+
   /* ----- Velas ----- */
   .velas { display: flex; justify-content: center; gap: 14px; }
   .vela { width: 22px; height: 70px; background: #e2e8f0; border-radius: 4px; position: relative; }
@@ -42,6 +44,7 @@
   .vela.apagada::before { opacity: 0; transform: translateX(-50%) scale(.2); }
   .vela:nth-child(odd) { background: #94a3b8; }
   .vela:nth-child(3n) { background: #38bdf8; }
+
   /* ----- Camino ----- */
   .camino {
     display: none; position: relative; max-width: 980px; margin: 10px auto 30px; padding: 20px;
@@ -66,6 +69,7 @@
   }
   .parada.izq::after { right: -9px; }
   .parada.der::after { left: -9px; }
+
   .capitulo {
     background: rgba(30,41,59,.92); border: 1px solid #334155; border-radius: 16px; padding: 20px;
     box-shadow: 0 12px 36px rgba(0,0,0,.35); text-align: left;
@@ -77,6 +81,7 @@
   h2 { font-size: 1.4rem; margin: 4px 0 8px; outline: none; color: #f8fafc; }
   .texto { color: #cbd5e1; line-height: 1.55; margin-bottom: 14px; outline: none; }
   h2:focus, .texto:focus { background: rgba(56,189,248,.12); border-radius: 8px; }
+
   /* ----- Pase de fotos (una por una, en grande) ----- */
   .pase { margin-bottom: 4px; }
   .escenario {
@@ -106,13 +111,16 @@
   }
   .cartel.falta { font-size: 1rem; font-weight: 600; background: #1e293b; color: #7dd3fc; }
   .contador { text-align: center; font-size: .8rem; color: #7dd3fc; margin-top: 8px; }
+
   /* Capítulo de los que ya no están */
   .memorial .capitulo { background: rgba(41,37,36,.94); border-color: #57534e; }
   .memorial .escenario .principal { filter: sepia(.35) saturate(.8); }
   .memorial .etiqueta { color: #d6b98c; }
   .memorial .contador { color: #d6b98c; }
+
   /* Botón para pasar al siguiente capítulo */
   .avanzar { text-align: center; margin-top: 16px; }
+
   /* ----- Final ----- */
   .final { text-align: center; max-width: 620px; margin: 30px auto 0; padding: 30px 20px; }
   .final.oculto { display: none; }
@@ -120,6 +128,7 @@
     font-size: 1.15rem; line-height: 1.6; margin: 16px 0 22px; color: #e2e8f0; white-space: pre-line;
   }
   .firma { margin-top: 18px; font-size: .95rem; color: #94a3b8; }
+
   button, input, textarea { font: inherit; }
   .botones { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   button {
@@ -129,9 +138,11 @@
   }
   button:hover { transform: translateY(-2px); }
   button.secundario { background: #1e293b; color: #7dd3fc; border: 1px solid #334155; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+
   /* Botón de música flotante */
   .musica { position: fixed; top: 14px; right: 14px; z-index: 65; padding: 9px 14px; font-size: .85rem; }
   .musica.oculto { display: none; }
+
   /* ----- Editor ----- */
   .editor {
     max-width: 520px; margin: 0 auto 50px; padding: 22px; background: rgba(30,41,59,.92);
@@ -145,6 +156,7 @@
   }
   .editor input:focus, .editor textarea:focus { border-color: #38bdf8; }
   .editor textarea { min-height: 80px; resize: vertical; }
+
   /* ----- Móvil ----- */
   @media (max-width: 700px) {
     header { padding: 36px 16px 18px; }
@@ -172,6 +184,8 @@
 <div id="progreso"></div>
 <button id="btnMusica" class="secundario musica oculto">🎵 Poner música</button>
 <audio id="musica" loop preload="metadata" src="musica/musica.mp3"></audio>
+<audio id="recuerdos" loop preload="auto" src="musica/recuerdos.mp3"></audio>
+
 <header>
   <div class="pastel">🎂</div>
   <h1>¡Feliz cumple <span id="vistaNombre">Leo</span>!</h1>
@@ -187,7 +201,9 @@
   </div>
   <p class="aviso-camino" id="aviso">🐾 Soplá las velas para empezar el recorrido</p>
 </header>
+
 <main class="camino" id="camino">
+
   <section class="parada izq">
     <div class="capitulo">
       <span class="etiqueta">Capítulo 1 · Ellos dos</span>
@@ -197,33 +213,37 @@
       <div class="avanzar"><button data-siguiente>Siguiente capítulo ↓</button></div>
     </div>
   </section>
-  <section class="parada der memorial">
+
+  <section class="parada der">
     <div class="capitulo">
-      <span class="etiqueta">Capítulo 2 · Los que siguen en el corazón</span>
-      <h2 contenteditable="true">Un saludo desde el cielo</h2>
-      <p class="texto" contenteditable="true">Mishka, Laika y Luna no están acá para más fotos, pero siguen en cada rincón de la casa y de nuestros corazones, y desde ahí te mandan un muy feliz cumpleaños.</p>
-      <div class="pase"></div>
-      <div class="avanzar"><button data-siguiente>Siguiente capítulo ↓</button></div>
-    </div>
-  </section>
-  <section class="parada izq">
-    <div class="capitulo">
-      <span class="etiqueta">Capítulo 3 · Galicia</span>
+      <span class="etiqueta">Capítulo 2 · Galicia</span>
       <h2 contenteditable="true">Gato prostituto</h2>
       <p class="texto" contenteditable="true">El señorito no podía faltar, él también te quiere saludar y te desea un muy feliz cumpleaños. Además, un perrito más te manda un besito para que lo recuerdes.</p>
       <div class="pase"></div>
       <div class="avanzar"><button data-siguiente>Siguiente capítulo ↓</button></div>
     </div>
   </section>
-  <section class="parada der">
+
+  <section class="parada izq">
     <div class="capitulo">
-      <span class="etiqueta">Capítulo 4 · Amigos</span>
+      <span class="etiqueta">Capítulo 3 · Amigos</span>
       <h2 contenteditable="true">Gracias por esta amistad</h2>
       <p class="texto" contenteditable="true">Somos una amistad dispareja, nosotros somos ratitas de juego y ustedes gauchos de campo, pero aún así nos llevamos espectacular. ¡Gracias por tan hermosa amistad!</p>
       <div class="pase"></div>
       <div class="avanzar"><button data-siguiente>Siguiente capítulo ↓</button></div>
     </div>
   </section>
+
+  <section class="parada der memorial">
+    <div class="capitulo">
+      <span class="etiqueta">Capítulo 4 · Los que siguen en el corazón</span>
+      <h2 contenteditable="true">Un saludo desde el cielo</h2>
+      <p class="texto" contenteditable="true">Mishka, Laika y Luna no están acá para más fotos, pero siguen en cada rincón de la casa y de nuestros corazones, y desde ahí te mandan un muy feliz cumpleaños.</p>
+      <div class="pase"></div>
+      <div class="avanzar"><button data-siguiente>Siguiente capítulo ↓</button></div>
+    </div>
+  </section>
+
   <section class="parada izq">
     <div class="capitulo">
       <span class="etiqueta">Capítulo 5 · Freyja, la felicidad de hoy</span>
@@ -233,7 +253,9 @@
       <div class="avanzar"><button data-siguiente>Ver el final 🎉</button></div>
     </div>
   </section>
+
 </main>
+
 <section class="final oculto" id="final">
   <div class="pastel">🎉</div>
   <p class="mensaje" id="vistaMensaje">Que pases un cumple lleno de risas, buena comida, buena bebida y todo lo que los pone felices.
@@ -244,9 +266,10 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
   </div>
   <p class="firma" id="vistaFirma">Con cariño, Paulina y Mariano</p>
 </section>
+
 <section class="editor" id="editor" hidden>
   <h3>Personaliza la página</h3>
-  <label for="inNombre">Leo</label>
+  <label for="inNombre">Nombre de tu amigo</label>
   <input id="inNombre" type="text" value="Leo" maxlength="40">
   <label for="inMensaje">Mensaje final</label>
   <textarea id="inMensaje">Que pases un cumple lleno de risas, buena comida, buena bebida y todo lo que los pone felices.
@@ -255,6 +278,7 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
   <label for="inFirma">Firma</label>
   <input id="inFirma" type="text" value="Con cariño, Paulina y Mariano" maxlength="60">
 </section>
+
 <script>
   // ----- Progreso del camino -----
   const progreso = document.getElementById('progreso');
@@ -262,14 +286,16 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
     const max = document.documentElement.scrollHeight - window.innerHeight;
     progreso.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
   });
+
   const paradas = document.querySelectorAll('.parada');
+
   // ----- Fotos de la carpeta fotos/ del repositorio (nombres exactos, con extensión) -----
   // Los objetos {cartel: '...'} muestran un cartel de texto en lugar de una foto.
   const FOTOS = {
     0: ['nati y leo en la playa.jpg', 'nati y leo en restorant.jpg', 'nati y leo playa.jpg'],
-    1: ['mish pecera.jpg', 'L.jpg', 'm al sol.jpg', 'M y L.jpg', 'mishka ventana.jpg', 'foto balcon.jpg'],
-    2: ['leo y gali calle.jpg', 'menudo.jpg', 'Gali y leo.jpg'],
-    3: ['los 4 en mi cumple.jpg', 'los 4 en el samba.jpg', 'los 4 en la playa.jpg'],
+    1: ['leo y gali calle.jpg', 'menudo.jpg', 'Gali y leo.jpg'],
+    2: ['los 4 en mi cumple.jpg', 'los 4 en el samba.jpg', 'los 4 en la playa.jpg'],
+    3: ['mish pecera.jpg', 'L.jpg', 'm al sol.jpg', 'M y L.jpg', 'mishka ventana.jpg', 'foto balcon.jpg'],
     4: [
       'f bebe en brazos.jpg',
       'f bebita.jpg',
@@ -288,6 +314,7 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
       'f en pileta.jpg'
     ]
   };
+
   // ----- Explosión de cumpleaños (se dibuja en el canvas de confeti) -----
   const canvas = document.getElementById('confeti');
   const ctx = canvas.getContext('2d');
@@ -349,6 +376,7 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
       });
     }
   }
+
   function animar() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     piezas.forEach(p => {
@@ -376,6 +404,7 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
   ajustarCanvas();
   animar();
   document.getElementById('btnConfeti').addEventListener('click', () => lanzarConfeti(120));
+
   // ----- Pase de fotos: una por una, en grande, con explosión al tocar -----
   function crearPase(parada, items) {
     const pase = parada.querySelector('.pase');
@@ -383,6 +412,7 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
     const escenario = pase.querySelector('.escenario');
     const contador = pase.querySelector('.contador');
     let idx = 0;
+
     function mostrar() {
       const item = items[idx];
       escenario.innerHTML = '';
@@ -415,6 +445,7 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
       escenario.appendChild(el);
       contador.textContent = (idx + 1) + ' / ' + items.length + ' · tocá para seguir';
     }
+
     function avanzar(ev) {
       const r = escenario.getBoundingClientRect();
       const x = ev && ev.clientX ? ev.clientX : r.left + r.width / 2;
@@ -427,6 +458,7 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
       idx = (idx + 1) % items.length;
       mostrar();
     }
+
     escenario.addEventListener('click', avanzar);
     escenario.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); avanzar(); }
@@ -434,13 +466,16 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
     mostrar();
   }
   paradas.forEach((p, i) => crearPase(p, FOTOS[i] || []));
+
   // ----- Música de fondo -----
   const musica = document.getElementById('musica');
   const btnMusica = document.getElementById('btnMusica');
   let sonando = false;
+  const recuerdos = document.getElementById('recuerdos');
+  let pista = musica; // la canción que está sonando ahora
   function ponerMusica(encender) {
     if (encender) {
-      const intento = musica.play();
+      const intento = pista.play();
       if (intento && intento.then) {
         intento.then(() => {
           sonando = true;
@@ -449,21 +484,47 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
           btnMusica.textContent = '🔇 Pausar música';
         }).catch(() => {
           sonando = false;
-          if (musica.error) { btnMusica.classList.add('oculto'); return; }
+          if (pista.error) { btnMusica.classList.add('oculto'); return; }
           btnMusica.classList.remove('oculto');
           btnMusica.textContent = '🎵 Tocá para poner la música';
         });
       }
     } else {
-      musica.pause();
+      pista.pause();
       sonando = false;
       btnMusica.textContent = '🎵 Poner música';
     }
+  }
+  // Cambio suave entre canciones (fundido cruzado de unos 2,5 segundos)
+  function cambiarPista(nueva, ms = 2500) {
+    const anterior = pista;
+    if (nueva === anterior) return;
+    if (!sonando) { anterior.pause(); pista = nueva; return; }
+    nueva.volume = 0;
+    const intento = nueva.play();
+    if (!intento || !intento.then) return;
+    intento.then(() => {
+      pista = nueva;
+      const pasos = 30;
+      let paso = 0;
+      const t = setInterval(() => {
+        paso++;
+        const f = Math.min(paso / pasos, 1);
+        nueva.volume = f;
+        anterior.volume = 1 - f;
+        if (paso >= pasos) {
+          clearInterval(t);
+          anterior.pause();
+          anterior.volume = 1;
+        }
+      }, ms / pasos);
+    }).catch(() => { /* si la canción nueva no se puede reproducir, sigue la anterior */ });
   }
   // Si no existe el archivo de música, el botón no se muestra
   musica.addEventListener('error', () => btnMusica.classList.add('oculto'));
   musica.addEventListener('loadedmetadata', () => btnMusica.classList.remove('oculto'));
   btnMusica.addEventListener('click', () => ponerMusica(!sonando));
+
   // Arranque automático al abrir la página. Si el navegador bloquea el sonido
   // hasta que haya un toque, la música empieza con el primer toque o clic en cualquier parte.
   const gestos = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
@@ -476,6 +537,7 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
   }
   gestos.forEach(g => window.addEventListener(g, arrancarAlPrimerGesto, { passive: true }));
   ponerMusica(true);
+
   // ----- Velas: al soplarlas se abre el recorrido y empieza la música -----
   const velas = document.querySelectorAll('.vela');
   const btnVelas = document.getElementById('btnVelas');
@@ -496,6 +558,7 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
       paradas[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 80);
   });
+
   // ----- Pasar de capítulo en capítulo -----
   const finalSec = document.getElementById('final');
   document.querySelectorAll('[data-siguiente]').forEach(btn => {
@@ -504,6 +567,8 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
       const siguiente = actual.nextElementSibling;
       if (siguiente && siguiente.classList.contains('parada')) {
         siguiente.classList.add('visible');
+        if (siguiente.classList.contains('memorial')) cambiarPista(recuerdos);
+        else if (actual.classList.contains('memorial')) cambiarPista(musica);
         setTimeout(() => siguiente.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
       } else {
         finalSec.classList.remove('oculto');
@@ -513,6 +578,7 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
       btn.style.display = 'none';
     });
   });
+
   // ----- Personalización (oculta; se abre agregando ?editar a la dirección) -----
   if (location.search.includes('editar') || location.hash === '#editar') {
     document.getElementById('editor').hidden = false;
