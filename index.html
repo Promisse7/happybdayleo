@@ -183,8 +183,9 @@
 <canvas id="confeti"></canvas>
 <div id="progreso"></div>
 <button id="btnMusica" class="secundario musica oculto">🎵 Poner música</button>
-<audio id="musica" loop preload="metadata" src="musica/musica.mp3"></audio>
-<audio id="recuerdos" loop preload="auto" src="musica/recuerdos.mp3"></audio>
+<audio id="musica" data-inicio="1" preload="metadata" src="musica/musica.mp3"></audio>
+<audio id="recuerdos" data-inicio="1" preload="auto" src="musica/recuerdos.mp3"></audio>
+<audio id="freyja" data-inicio="28" preload="auto" src="musica/freyja.mp3"></audio>
 
 <header>
   <div class="pastel">🎂</div>
@@ -472,9 +473,11 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
   const btnMusica = document.getElementById('btnMusica');
   let sonando = false;
   const recuerdos = document.getElementById('recuerdos');
+  const freyja = document.getElementById('freyja');
   let pista = musica; // la canción que está sonando ahora
   function ponerMusica(encender) {
     if (encender) {
+      preparar(pista);
       const intento = pista.play();
       if (intento && intento.then) {
         intento.then(() => {
@@ -495,12 +498,27 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
       btnMusica.textContent = '🎵 Poner música';
     }
   }
+  // Hace que cada canción arranque desde el segundo indicado en data-inicio
+  function preparar(a) {
+    if (a._preparada) return;
+    a._preparada = true;
+    const seg = Number(a.dataset.inicio || 0);
+    if (!seg) return;
+    const fijar = () => { a.currentTime = seg; };
+    if (a.readyState >= 1) fijar(); else a.addEventListener('loadedmetadata', fijar, { once: true });
+  }
+  // Musica y recuerdos vuelven a empezar al terminar; freyja suena hasta el final y se queda ahí
+  [musica, recuerdos].forEach(a => a.addEventListener('ended', () => {
+    a.currentTime = Number(a.dataset.inicio || 0);
+    a.play();
+  }));
   // Cambio suave entre canciones (fundido cruzado de unos 2,5 segundos)
   function cambiarPista(nueva, ms = 2500) {
     const anterior = pista;
     if (nueva === anterior) return;
     if (!sonando) { anterior.pause(); pista = nueva; return; }
     nueva.volume = 0;
+    preparar(nueva);
     const intento = nueva.play();
     if (!intento || !intento.then) return;
     intento.then(() => {
@@ -568,7 +586,7 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
       if (siguiente && siguiente.classList.contains('parada')) {
         siguiente.classList.add('visible');
         if (siguiente.classList.contains('memorial')) cambiarPista(recuerdos);
-        else if (actual.classList.contains('memorial')) cambiarPista(musica);
+        else if (actual.classList.contains('memorial')) cambiarPista(freyja);
         setTimeout(() => siguiente.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
       } else {
         finalSec.classList.remove('oculto');
