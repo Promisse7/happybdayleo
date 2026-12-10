@@ -147,10 +147,11 @@
     .camino { padding: 20px 14px; margin: 0 auto 20px; }
     .camino::before { left: 29px; transform: none; }
     .parada, .parada.izq, .parada.der {
-      width: 100%; margin-left: 0; padding: 0 0 36px 52px; text-align: left;
+      width: 100%; margin-left: 0; padding: 0 0 36px 44px; text-align: left;
     }
     .parada::after, .parada.izq::after, .parada.der::after { left: 9px; right: auto; }
     .capitulo { padding: 16px; }
+    .escenario { aspect-ratio: auto; height: 74vh; min-height: 380px; }
     .cartel { font-size: 1.6rem; }
     .final { padding: 24px 16px; }
     .final .mensaje { font-size: 1.05rem; }
@@ -239,7 +240,7 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
 </section>
 <section class="editor" id="editor" hidden>
   <h3>Personaliza la página</h3>
-  <label for="inNombre">Nombre de tu amigo</label>
+  <label for="inNombre">Leo</label>
   <input id="inNombre" type="text" value="Leo" maxlength="40">
   <label for="inMensaje">Mensaje final</label>
   <textarea id="inMensaje">Que pases un cumple lleno de risas, buena comida, buena bebida y todo lo que los pone felices.
@@ -317,23 +318,52 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
       });
     }
   }
+  // Corazones suaves para el capítulo de los que ya no están
+  const coloresCorazon = ['#fda4af', '#f9a8d4', '#fecdd3', '#bae6fd', '#e2e8f0'];
+  function dibujarCorazon(s) {
+    const h = s / 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -s / 4);
+    ctx.bezierCurveTo(0, -h, -h, -h, -h, -s / 4);
+    ctx.bezierCurveTo(-h, 0, 0, s / 4, 0, h);
+    ctx.bezierCurveTo(0, s / 4, h, 0, h, -s / 4);
+    ctx.bezierCurveTo(h, -h, 0, -h, 0, -s / 4);
+    ctx.closePath();
+    ctx.fill();
+  }
+  function emitirCorazones(x, y, n = 14) {
+    for (let i = 0; i < n; i++) {
+      piezas.push({
+        x: x + (-12 + Math.random() * 24), y: y + (-6 + Math.random() * 12),
+        r: 9 + Math.random() * 6,
+        vx: -0.6 + Math.random() * 1.2, vy: -(0.8 + Math.random() * 1.2),
+        rot: -0.4 + Math.random() * 0.8, vr: -0.01 + Math.random() * 0.02,
+        color: coloresCorazon[Math.floor(Math.random() * coloresCorazon.length)],
+        corazon: true, vida: 1
+      });
+    }
+  }
   function animar() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     piezas.forEach(p => {
       p.x += p.vx; p.y += p.vy; p.rot += p.vr;
       if (p.g) { p.vy += p.g; p.vx *= 0.985; }
+      if (p.corazon) { p.vida -= 0.008; p.vx = Math.sin(p.rot * 3) * 0.6; }
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
       ctx.fillStyle = p.color;
-      if (p.redonda) {
+      if (p.corazon) {
+        ctx.globalAlpha = Math.max(p.vida, 0);
+        dibujarCorazon(p.r * 1.6);
+      } else if (p.redonda) {
         ctx.beginPath(); ctx.arc(0, 0, p.r / 2, 0, Math.PI * 2); ctx.fill();
       } else {
         ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2);
       }
       ctx.restore();
     });
-    piezas = piezas.filter(p => p.y < canvas.height + 20);
+    piezas = piezas.filter(p => p.y < canvas.height + 20 && (p.vida === undefined || p.vida > 0));
     requestAnimationFrame(animar);
   }
   window.addEventListener('resize', ajustarCanvas);
@@ -374,7 +404,11 @@ Lo mejor todavía está por venir: viajes, historias nuevas, más fotos como est
       const r = escenario.getBoundingClientRect();
       const x = ev && ev.clientX ? ev.clientX : r.left + r.width / 2;
       const y = ev && ev.clientY ? ev.clientY : r.top + r.height / 2;
-      explotar(x, y);
+      if (parada.classList.contains('memorial')) {
+        emitirCorazones(x, y);
+      } else {
+        explotar(x, y);
+      }
       idx = (idx + 1) % items.length;
       mostrar();
     }
